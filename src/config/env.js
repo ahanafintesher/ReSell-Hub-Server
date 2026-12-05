@@ -21,9 +21,6 @@ function validateEnv() {
   if (!process.env.STRIPE_WEBHOOK_SECRET) {
     missingRecommended.push("STRIPE_WEBHOOK_SECRET");
   }
-  if (!process.env.ALLOWED_ORIGINS && isProduction) {
-    missingRecommended.push("ALLOWED_ORIGINS");
-  }
 
   if (missingRequired.length > 0) {
     const errorMsg = `[CONFIG FATAL] Missing required environment variables: ${missingRequired.join(", ")}`;

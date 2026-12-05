@@ -119,7 +119,7 @@ async function createIndexes() {
 
       if (!isUniqueEnforced) {
         throw new Error(
-          `[FATAL DB STARTUP] Required unique constraint on 'orders.paymentId' is missing or conflicting with existing index options: ${err.message}. The server cannot safely guarantee duplicate order prevention without this unique constraint. Startup halted. Run 'npm run migrate:payment-index' to safely migrate the index without data loss.`
+          `[FATAL DB STARTUP] Required unique constraint on 'orders.paymentId' is missing or conflicting with existing index options: ${err.message}. The server cannot safely guarantee duplicate order prevention without this unique constraint. Startup halted. Resolve any duplicate 'paymentId' values and ensure the unique sparse index 'paymentId_1' exists on 'orders'.`
         );
       }
     }
@@ -170,7 +170,7 @@ async function createIndexes() {
 
       if (!isUniqueEnforced) {
         console.warn(
-          `[INDEX NOTICE] Unique constraint on 'disputes.orderId' not yet active: ${err.message}. Atomic order-level locking guarantees concurrency protection. Run 'npm run migrate:dispute-index' to safely migrate the index without data loss.`
+          `[INDEX NOTICE] Unique constraint on 'disputes.orderId' not yet active: ${err.message}. Atomic order-level locking guarantees concurrency protection. Ensure the unique sparse index 'orderId_1' exists on 'disputes' without duplicate 'orderId' values.`
         );
       }
     }

@@ -43,8 +43,23 @@ validateEnv();
 const app = express();
 const port = config.PORT;
 
-// Global CORS Middleware with strict production allowlist
+// Global CORS Middleware (permits all origins with Bearer token auth)
 app.use(corsMiddleware);
+
+// Root endpoint
+app.get("/", (req, res) => {
+  res.status(200).send("Resell Hub Server is running");
+});
+
+// Ensure MongoDB connection is initialized and reused across serverless invocations
+app.use(async (req, res, next) => {
+  try {
+    await run();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ──────────────────────────────────────────
 // STRIPE WEBHOOK API (Raw Body Handler)
@@ -54,11 +69,6 @@ app.use(webhookRoutes);
 
 // Standard JSON parser for all subsequent endpoints
 app.use(express.json());
-
-// Root test endpoint
-app.get("/", (req, res) => {
-  res.send("Hello World!");
-});
 
 // Mount domain routes
 app.use(publicRoutes);
@@ -100,7 +110,8 @@ if (require.main === module) {
     });
 }
 
-module.exports = {
+// Export Express app directly for Vercel serverless runtime while preserving named exports
+module.exports = Object.assign(app, {
   app,
   verifyToken,
   optionalVerifyToken,
@@ -116,4 +127,4 @@ module.exports = {
   createIndexes,
   client,
   BLOCKED_ACCOUNT_RESPONSE,
-};
+});
